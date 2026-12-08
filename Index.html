@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VAFR INFINIKS PRO</title>
+  <style>
+    :root { --bg1: #ed001b; --bg2: #6b000c; --panel: #111; --panel2: #1c1c1c; --border: #333; --text: #fff; --accent: #e00019; --msg: #252525; --usermsg: #3a1117; --input: #202020; --inputborder: #555; }
+    body.light { --bg1: #ff4d63; --bg2: #a30012; --panel: #fff; --panel2: #f2f2f2; --border: #ddd; --text: #171717; --msg: #f1f1f1; --usermsg: #ffe1e5; --input: #fafafa; --inputborder: #ccc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', Roboto, sans-serif; color: var(--text); background: linear-gradient(145deg, var(--bg1), var(--bg2)) fixed; }
+    main { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 22px 14px 44px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    h1 { font-size: clamp(22px, 5.5vw, 34px); margin: 0; color: #fff; }
+    .icon-btn { background: #ffffff1a; border: 1px solid #ffffff40; color: #fff; border-radius: 12px; width: 44px; height: 44px; font-size: 19px; cursor: pointer; }
+    .tabs { display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 6px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; background: transparent; border: 0; color: var(--text); opacity: 0.65; padding: 10px; border-radius: 11px; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; opacity: 1; }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .tab { display: none; } .tab.active { display: block; }
+    #chat { min-height: 250px; max-height: 45vh; overflow-y: auto; padding: 4px 2px; }
+    .msg { background: var(--msg); border-radius: 14px; padding: 10px 13px; margin: 8px 0; max-width: 92%; font-size: 15px; white-space: pre-wrap; }
+    .msg.user { background: var(--usermsg); margin-left: auto; }
+    .tools-row { display: flex; gap: 8px; margin-top: 14px; margin-bottom: 4px; }
+    .tool-btn { background: var(--panel2); border: 1px solid var(--border); color: var(--text); border-radius: 20px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tool-btn.active { background: #e8f0fe; color: #1a73e8; border-color: #1a73e8; }
+    .entry { display: flex; gap: 8px; margin-top: 8px; }
+    .entry input { flex: 1; border-radius: 12px; border: 1px solid var(--inputborder); background: var(--input); color: var(--text); padding: 13px; font-size: 16px; outline: none; }
+    .entry button { border: 0; border-radius: 12px; background: var(--accent); color: #fff; font-weight: bold; padding: 0 18px; font-size: 18px; cursor: pointer; }
+    select, textarea, input[type="text"], input[type="password"] { width: 100%; border-radius: 12px; border: 1px solid var(--inputborder); background: var(--input); color: var(--text); padding: 11px 13px; font-size: 15px; outline: none; margin-bottom: 10px;}
+    .btn { background: var(--accent); border: 0; color: #fff; border-radius: 10px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="topbar"><h1>VAFR INFINIKS PRO</h1><button id="theme" class="icon-btn">🌙</button></div>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="chat">💬 Чат</button>
+    <button class="tab-btn" data-tab="settings">⚙️ Настройки</button>
+  </nav>
+  <section class="panel tab active" id="tab-chat">
+    <div id="chat"></div>
+    <div class="tools-row">
+      <button class="tool-btn" id="btnReasoning">🧠 Рассуждение</button>
+      <button class="tool-btn" id="btnSearch">🌐 Поиск</button>
+    </div>
+    <form class="entry" id="form">
+      <input id="message" autocomplete="off" placeholder="Напишите сообщение…">
+      <button type="submit" id="sendBtn">➤</button>
+    </form>
+    <p style="text-align:center;font-size:12px;opacity:0.6" id="chatNote">ИИ не подключён</p>
+  </section>
+  <section class="panel tab" id="tab-settings">
+    <h2>Настройки</h2>
+    <select id="provider">
+      <option value="none">Без ИИ</option>
+      <option value="groq">Groq (ключ)</option>
+    </select>
+    <input id="apiKey" type="password" placeholder="Вставь ключ gsk_...">
+    <textarea id="systemPrompt" rows="2">Ты — VAFR, дружелюбный помощник. Отвечай кратко.</textarea>
+    <button class="btn" id="saveAI">💾 Сохранить</button>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const load = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+const applyTheme = t => { document.body.classList.toggle('light', t === 'light'); $('#theme').textContent = t === 'light' ? '☀️' : '🌙'; save('vafr_theme', t); };
+applyTheme(load('vafr_theme', 'dark'));
+$('#theme').onclick = () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light');
+document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); $('#tab-' + b.dataset.tab).classList.add('active');
+});
+let ai = load('vafr_ai', { provider: 'none', apiKey: '', systemPrompt: 'Ты — VAFR.' });
+const updateUI = () => { $('#provider').value = ai.provider; $('#apiKey').value = ai.apiKey; $('#systemPrompt').value = ai.systemPrompt; $('#chatNote').textContent = ai.provider === 'none' ? 'ИИ не подключён' : 'Безлимит!'; };
+$('#provider').onchange = () => { ai.provider = $('#provider').value; updateUI(); };
+$('#saveAI').onclick = () => { ai.apiKey = $('#apiKey').value.trim(); ai.systemPrompt = $('#systemPrompt').value.trim(); save('vafr_ai', ai); updateUI(); alert('Сохранено!'); };
+let useReasoning = false, useSearch = false;
+$('#btnReasoning').onclick = () => { useReasoning = !useReasoning; $('#btnReasoning').classList.toggle('active', useReasoning); };
+$('#btnSearch').onclick = () => { useSearch = !useSearch; $('#btnSearch').classList.toggle('active', useSearch); };
+const chatEl = $('#chat'); let history = load('vafr_chat', []);
+const addMsg = (role, text) => { const d = document.createElement('div'); d.className = 'msg ' + (role === 'user' ? 'user' : 'bot'); d.textContent = text; chatEl.appendChild(d); chatEl.scrollTop = chatEl.scrollHeight; if (role !== 'system') { history.push({role, text}); save('vafr_chat', history); } return d; };
+if (history.length) history.forEach(m => addMsg(m.role, m.text)); else addMsg('bot', 'Привет! Настрой меня в ⚙️ Настройках.');
+async function fetchWiki(query) {
+  try { const res = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`); const data = await res.json(); if (data.query.search.length > 0) { const title = data.query.search[0].title; const exRes = await fetch(`https://ru.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&titles=${encodeURIComponent(title)}&format=json&origin=*`); const exData = await exRes.json(); return exData.query.pages[Object.keys(exData.query.pages)[0]].extract || ''; } } catch(e) {} return '';
+}
+$('#form').onsubmit = async (e) => {
+  e.preventDefault(); const v = $('#message').value.trim(); if (!v) return; $('#message').value = ''; addMsg('user', v);
+  if (ai.provider === 'none') { addMsg('bot', 'Включи ИИ в настройках.'); return; }
+  const loadMsg = addMsg('bot', 'Думаю...'); let finalPrompt = v;
+  if (useSearch) { loadMsg.textContent = '🌐 Ищу...'; const w = await fetchWiki(v); if (w) finalPrompt = `Данные: "${w}". Вопрос: ${v}`; }
+  if (useReasoning) { loadMsg.textContent = '🧠 Рассуждаю...'; finalPrompt = `Подумай пошагово. Вопрос: ${finalPrompt}`; }
+  try {
+    let modelName = useReasoning ? 'deepseek-r1-distill-llama-70b' : 'llama-3.3-70b-versatile';
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ai.apiKey }, body: JSON.stringify({ model: modelName, messages: [{ role: 'system', content: ai.systemPrompt }, { role: 'user', content: finalPrompt }] }) });
+    const data = await res.json(); let reply = data.choices?.[0]?.message?.content || 'Ошибка.';
+    loadMsg.textContent = reply; history[history.length-1].text = reply; save('vafr_chat', history);
+  } catch (err) { loadMsg.textContent = 'Ошибка: ' + err.message; }
+};
+updateUI();
+</script>
+</body>
+</html> 
